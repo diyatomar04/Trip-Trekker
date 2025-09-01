@@ -402,14 +402,17 @@ function CreateTrip() {
     };
 
     let parsedTripData;
+
     try {
-      parsedTripData = JSON.parse(TripData);
+      parsedTripData = typeof TripData === 'string' ? JSON.parse(TripData) : TripData;
     } catch (e) {
       console.error("Invalid JSON from AI:", TripData);
       toast.error("AI returned invalid data. Please try again.");
       setLoading(false);
       return;
     }
+    
+    
 
     try {
       await setDoc(doc(db, "AITrips", docId), {

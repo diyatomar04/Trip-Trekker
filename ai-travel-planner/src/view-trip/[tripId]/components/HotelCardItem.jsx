@@ -2,18 +2,36 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { GetPlaceDetails } from "@/service/GlobalApi";
 
+// Fallback hotel images
+const fallbackHotelImages = [
+  '/hotel/hotel1.avif',  // Update with your image names and extensions
+  '/hotel/hotel2.jpg',
+  '/hotel/hotel3.jpg',
+  '/hotel/hotel4.avif',
+  '/hotel/hotel5.avif',
+];
+
+// Utility to pick a random fallback image
+const getRandomFallback = () => {
+  const randomIndex = Math.floor(Math.random() * fallbackHotelImages.length);
+  return fallbackHotelImages[randomIndex];
+};
+
 function HotelCardItem({ hotel }) {
-  const [photoUrl, setPhotoUrl] = useState(null);
+  const [photoUrl, setPhotoUrl] = useState(getRandomFallback());
 
   useEffect(() => {
     if (hotel) {
-      GetPlacePhoto();
+      GetHotelPhoto();
     }
   }, [hotel]);
 
-  const GetPlacePhoto = async () => {
+  const GetHotelPhoto = async () => {
     const data = {
-      textQuery: hotel.hotelName && hotel.hotelAddress || hotel.HotelName|| hotel.HotelAddress || hotel.name || hotel.address
+      textQuery:
+        hotel.hotelName && hotel.hotelAddress ||
+        hotel.HotelName || hotel.HotelAddress ||
+        hotel.name || hotel.address
     };
 
     try {
@@ -24,21 +42,28 @@ function HotelCardItem({ hotel }) {
         const url = `https://places.googleapis.com/v1/${photoName}/media?maxHeightPx=600&maxWidthPx=600&key=${import.meta.env.VITE_GOOGLE_PLACE_API_KEY}`;
         setPhotoUrl(url);
       } else {
-        console.warn("No photo found for hotel");
+        console.warn("No photo found for hotel, using fallback");
+        setPhotoUrl(getRandomFallback()); // Use a random fallback image
       }
     } catch (error) {
       console.error("API error:", error.response?.data || error.message);
+      setPhotoUrl(getRandomFallback()); // Fallback image on error
     }
+  };
+
+  const handleImageError = () => {
+    setPhotoUrl(getRandomFallback()); // Switch to fallback image on error
   };
 
   return (
     <Link
-      to={`https://www.google.com/maps/search/?api=1&query=${hotel.hotelName||hotel.HotelName}`}
+      to={`https://www.google.com/maps/search/?api=1&query=${hotel.hotelName || hotel.HotelName || hotel.name}`}
       target="_blank"
     >
       <div className="hover:scale-105 transition-all cursor-pointer">
         <img
-          src={photoUrl || "/placeholder.jpg"}
+          src={photoUrl}
+          onError={handleImageError} // Set fallback image if loading fails
           className="rounded-xl h-[200px] w-full object-cover"
           alt={hotel.hotelName}
         />

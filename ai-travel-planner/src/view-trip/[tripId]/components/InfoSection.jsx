@@ -2,8 +2,21 @@ import { GetPlaceDetails } from '@/service/GlobalApi';
 import React, { useEffect, useState } from 'react';
 import { IoIosSend } from 'react-icons/io';
 
+const fallbackImages = [
+  '/fallback/f1.jpg',  // Update with your image names and extensions
+  '/fallback/f2.jpg',
+  '/fallback/f3.jpg',
+  '/fallback/f4.jpg',
+];
+
+// Utility to pick a random fallback image
+const getRandomFallback = () => {
+  const index = Math.floor(Math.random() * fallbackImages.length);
+  return fallbackImages[index];
+};
+
 function InfoSection({ trip }) {
-  const [photoUrl, setPhotoUrl] = useState(null);
+  const [photoUrl, setPhotoUrl] = useState(getRandomFallback());
 
   useEffect(() => {
     if (trip) {
@@ -31,16 +44,23 @@ function InfoSection({ trip }) {
         setPhotoUrl(url);
       } else {
         console.warn("No photo available for this place.");
+        setPhotoUrl(getRandomFallback()); // Default to fallback image
       }
     } catch (error) {
       console.error("API error:", error.response?.data || error.message);
+      setPhotoUrl(getRandomFallback()); // Fallback to random image on error
     }
+  };
+
+  const handleImageError = () => {
+    setPhotoUrl(getRandomFallback());
   };
 
   return (
     <div>
       <img
-        src={photoUrl || '/placeholder.jpg'}
+        src={photoUrl}
+        onError={handleImageError}
         className="h-[340px] w-full object-cover rounded-xl"
         alt="Place"
       />

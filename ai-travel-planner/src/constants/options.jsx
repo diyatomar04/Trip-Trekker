@@ -174,4 +174,7 @@ const SaveAiTrip = async (TripData) => {
     "name": "(string or null) - The name of the place, often same as location or null.",
     "place_id": "(string) - A unique identifier for the place (e.g., Google Place ID, if possible to determine)."
   }
-}`;
+}
+Remember me to give valid image URls. In hotel URLs you have given me URLs like https://example.com/hotel1.jpg 
+for the last 4-5 times, give me valid hotel Image URLs. Give 4 hotels.
+`; 
